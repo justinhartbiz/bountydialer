@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BountyDialer App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topnav">
+      <div class="logo">BountyDialer <em>Phase 1</em></div>
+      <div class="nav-links">
+        <a href="../index.html">Landing Page</a>
+        <a href="../docs/launch/product-spec.md">Spec</a>
+        <a href="../docs/launch/schema.sql">Schema</a>
+      </div>
+      <div class="session-meta" id="session-meta"></div>
+    </div>
+  </header>
+
+  <main class="wrap main-shell">
+    <section class="hero card">
+      <div>
+        <div class="eyebrow">Curated B2B Marketplace</div>
+        <h1>Post a meeting bounty. Hold the card. Review before agents work.</h1>
+        <p class="sub">This build uses Supabase for auth, Cloudflare Pages Functions for backend routes, and Stripe test-mode authorization holds for requester intake.</p>
+      </div>
+      <div class="hero-side">
+        <div class="mini-stat">
+          <strong>Phase 1</strong>
+          <span>Human-first marketplace with room for bot agents later</span>
+        </div>
+        <div class="mini-stat">
+          <strong>Payments</strong>
+          <span>Stripe Checkout with manual capture authorization</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="message neutral" id="global-message"></div>
+
+    <section class="grid" id="auth-card">
+      <article class="card">
+        <div class="eyebrow">Authentication</div>
+        <h2>Sign in or create an account</h2>
+        <p class="muted">Use requester for posting bounties. Use agent for future agent onboarding. Admin remains manual for now.</p>
+        <form id="auth-form" class="form-grid">
+          <label>
+            <span>Mode</span>
+            <select name="mode">
+              <option value="signup">Create account</option>
+              <option value="signin">Sign in</option>
+            </select>
+          </label>
+          <label>
+            <span>Role</span>
+            <select name="role">
+              <option value="requester">Requester</option>
+              <option value="agent">Agent</option>
+            </select>
+          </label>
+          <label id="full-name-label">
+            <span>Full name</span>
+            <input name="fullName" placeholder="Jane Operator">
+          </label>
+          <label class="full">
+            <span>Email</span>
+            <input name="email" type="email" required placeholder="you@example.com">
+          </label>
+          <label class="full">
+            <span>Password</span>
+            <input name="password" type="password" required placeholder="Use a test password">
+          </label>
+          <button class="btn primary full" type="submit">Continue</button>
+        </form>
+        <div class="message neutral" id="auth-message"></div>
+      </article>
+
+      <article class="card">
+        <div class="eyebrow">What This Build Does</div>
+        <h2>Current working slice</h2>
+        <ul class="stack-list muted">
+          <li>Supabase email/password auth</li>
+          <li>Requester intake form</li>
+          <li>Stripe authorization hold via Checkout</li>
+          <li>Bounty write path through Cloudflare Functions</li>
+          <li>Schema designed for human or API-based agents</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="app-card" hidden>
+      <div class="actions-row">
+        <button class="btn ghost" id="logout-button">Sign out</button>
+      </div>
+
+      <section class="grid">
+        <article class="card">
+          <div class="eyebrow">Account State</div>
+          <h2>Bootstrap status</h2>
+          <div id="account-status" class="summary-card"></div>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">Build Notes</div>
+          <h2>Current backend slice</h2>
+          <ul class="stack-list muted">
+            <li>Profiles are created on first authenticated session</li>
+            <li>Agent accounts also mint an `agents` row automatically</li>
+            <li>Requester list reads live from Supabase</li>
+            <li>Stripe still authorizes before bounty write</li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="grid" id="requester-area" hidden>
+        <article class="card">
+          <div class="eyebrow">Requester Intake</div>
+          <h2>Submit a bounty</h2>
+          <form id="requester-form" class="form-grid">
+            <label>
+              <span>Target name</span>
+              <input name="targetName" required placeholder="Jane Doe">
+            </label>
+            <label>
+              <span>Company</span>
+              <input name="targetCompany" required placeholder="Acme Corp">
+            </label>
+            <label>
+              <span>Request type</span>
+              <select name="requestType">
+                <option value="enterprise_sales">Enterprise sales</option>
+                <option value="investor_intro">Investor intro</option>
+                <option value="partnership">Partnership</option>
+                <option value="executive_recruiting">Executive recruiting</option>
+              </select>
+            </label>
+            <label>
+              <span>Meeting type</span>
+              <select name="meetingType">
+                <option value="video">Video</option>
+                <option value="phone">Phone</option>
+                <option value="in_person">In person</option>
+              </select>
+            </label>
+            <label>
+              <span>Bounty amount</span>
+              <input name="amount" type="number" min="150" step="50" value="500" required>
+            </label>
+            <label>
+              <span>Minimum minutes</span>
+              <input name="minimumMinutes" type="number" min="15" step="5" value="20" required>
+            </label>
+            <label class="full">
+              <span>Notes for review</span>
+              <textarea name="notes" rows="5" placeholder="Warm paths, constraints, target context, and anything agents should know."></textarea>
+            </label>
+            <div class="summary-card full" id="payment-summary"></div>
+            <button class="btn primary full" type="submit">Authorize card and submit bounty</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">My Bounties</div>
+          <h2>Requester queue</h2>
+          <div id="requester-list" class="list-stack"></div>
+        </article>
+      </section>
+
+      <section class="grid" id="agent-area" hidden>
+        <article class="card">
+          <div class="eyebrow">Agent Lane</div>
+          <h2>Agent bootstrap is live</h2>
+          <p class="muted">Creating or signing in as an agent now ensures there is a corresponding `agents` row. The review queue and claim workflow are the next backend step.</p>
+          <div id="agent-status" class="summary-card"></div>
+        </article>
+      </section>
+
+      <section class="grid" id="admin-area" hidden>
+        <article class="card">
+          <div class="eyebrow">Admin</div>
+          <h2>Admin review stays manual in this pass</h2>
+          <p class="muted">The next backend step after schema provisioning is a review queue for approvals, claim assignments, and payment capture.</p>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

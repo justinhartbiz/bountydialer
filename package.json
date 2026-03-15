@@ -1,0 +1,15 @@
+{
+  "name": "bountydialer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "db:push": "node scripts/push-schema.mjs",
+    "qa:smoke": "node scripts/smoke-test.mjs",
+    "dev": "npx wrangler pages dev .",
+    "deploy": "npx wrangler pages deploy . --project-name=bountydialer"
+  },
+  "dependencies": {
+    "postgres": "^3.4.7"
+  }
+}
